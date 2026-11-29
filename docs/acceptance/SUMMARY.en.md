@@ -374,6 +374,15 @@ relative error is **25.5 %** against the 10 % criterion; a synthetic recovery al
 against a true 1500, 14–54 % error), so the five-point curve does not identify even two parameters.
 No `lyumjev` variant is added; absolute `KM_LIS` or author data are required. Report: `A49.md`.
 
+### A50 — DynISF with a +30 % profile for five days
+
+27 subjects, 12 days (2 baseline, 5 at profile ×1.3, 5 back), DynISF, no behaviour. The profile
+scale is not a dose command: median TDD rose only 2.9 % (range 0.092–1.128) because SMB fell 18 %,
+yet TIR dropped 10.1 pp, TBR rose 14.3 pp and mean glucose fell 21 mg/dL. Two subjects collapsed
+(`adolescent#002`, `child#008`: TDD −90 %, mean 12–13 mg/dL, TBR 0.94–0.95); excluding them the
+return is nearly complete (TIR 0.713 vs 0.721) but the high phase still costs 8 pp TIR and 10.5 pp
+TBR. DynISF is not a guard against a wrong profile. Report: `A50.md`.
+
 ## What-if (W1–W4)
 
 - **W1 import:** Nightscout read-only client, encrypted AAPS settings export, 3-day window with an
