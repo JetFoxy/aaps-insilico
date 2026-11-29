@@ -383,6 +383,15 @@ yet TIR dropped 10.1 pp, TBR rose 14.3 pp and mean glucose fell 21 mg/dL. Two su
 return is nearly complete (TIR 0.713 vs 0.721) but the high phase still costs 8 pp TIR and 10.5 pp
 TBR. DynISF is not a guard against a wrong profile. Report: `A50.md`.
 
+### A51 — DynISF profile step with rescue and a control
+
+The same 27 × 12 days with rescue. Rescue removes the two collapses (TDD stays 28–72 U, mean
+159–195 mg/dL). Against the constant-profile control, ×1.3 still costs 4.0 pp TIR and 6.0 pp TBR
+(mean −6.5 mg/dL); median TDD is 1.099 of baseline, not 1.30. Return is complete (TIR 0.717 vs
+0.721, TBR 0.043 vs 0.042), so A50's apparent carryover was the two untreated collapses. DynISF
+lowers its sens (58→46.5) during the high phase, i.e. it does not guard against a wrong profile.
+Report: `A51.md`.
+
 ## What-if (W1–W4)
 
 - **W1 import:** Nightscout read-only client, encrypted AAPS settings export, 3-day window with an

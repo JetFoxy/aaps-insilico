@@ -32,3 +32,10 @@ def test_step_schedule_has_two_boundaries_and_the_baseline_returns():
     assert schedule[0][1].current_basal == 1.3
     assert schedule[1][1].current_basal == 1.0
     assert schedule[1][1].carb_ratio == 10.0
+
+
+def test_scenario_for_toggles_the_behaviour_layer():
+    from runner.profile_step import scenario_for
+
+    assert scenario_for(3, behaviour=False).behaviour is None
+    assert scenario_for(3, behaviour=True).behaviour is not None

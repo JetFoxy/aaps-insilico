@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
 from bridge.client import Bridge, insulin_from_settings, load_prefs
+from runner.behaviour import BehaviourConfig
 from runner.closed_loop import (
     AlgorithmProfile, Scenario, init_bridge, meals_for_days, run_closed_loop,
 )
@@ -46,6 +47,14 @@ def step_schedule(profile: AlgorithmProfile, days_before: int, days_high: int,
         (days_before * 1440.0, scaled_profile(profile, scale)),
         ((days_before + days_high) * 1440.0, profile),
     ]
+
+
+def scenario_for(days: int, behaviour: bool) -> Scenario:
+    return Scenario(
+        duration_min=days * 1440,
+        meals=meals_for_days(MEALS, days),
+        behaviour=BehaviourConfig() if behaviour else None,
+    )
 
 
 def base_profile(subject) -> AlgorithmProfile:
@@ -91,10 +100,7 @@ def run_task(task: dict) -> dict:
     subject = task["subject"]
     before, high, after, scale = task["before"], task["high"], task["after"], task["scale"]
     profile = base_profile(subject)
-    scenario = Scenario(
-        duration_min=(before + high + after) * 1440,
-        meals=meals_for_days(MEALS, before + high + after),
-    )
+    scenario = scenario_for(before + high + after, task["behaviour"])
     seed = zlib.crc32(subject.name.encode()) & 0xFFFF
     with Bridge() as bridge:
         init_bridge(
@@ -125,6 +131,7 @@ def main() -> int:
     parser.add_argument("--days-high", type=int, default=5)
     parser.add_argument("--days-after", type=int, default=5)
     parser.add_argument("--scale", type=float, default=1.3)
+    parser.add_argument("--behaviour", action="store_true")
     parser.add_argument("--out", default="out/profile_step_dynisf.json")
     args = parser.parse_args()
 
@@ -134,7 +141,7 @@ def main() -> int:
     insulin = insulin_from_settings(SETTINGS, "Lyumjev 45m 8h 100 ед")
     tasks = [
         {"subject": subjects[name], "before": args.days_before, "high": args.days_high,
-         "after": args.days_after, "scale": args.scale,
+         "after": args.days_after, "scale": args.scale, "behaviour": args.behaviour,
          "prefs": prefs, "insulin": insulin, "residuals": RESIDUALS}
         for name in names
     ]
@@ -145,6 +152,7 @@ def main() -> int:
         "elapsed_s": round(time.time() - started, 1),
         "subjects": names, "scale": args.scale,
         "days": {"before": args.days_before, "high": args.days_high, "after": args.days_after},
+        "behaviour": args.behaviour,
         "rows": rows,
     }
     out = ROOT / args.out
