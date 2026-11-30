@@ -54,3 +54,16 @@ def test_dose_split_separates_basal_and_bolus_per_day():
     basal, bolus = dose_split(events, day=1)
     assert abs(basal - 0.2) < 1e-12
     assert abs(bolus - 0.4) < 1e-12
+
+
+def test_base_profile_selects_the_requested_algorithm():
+    from runner.profile_step import base_profile
+    from simcore.params import load_subject
+
+    subject = load_subject("adult#001")
+    off = base_profile(subject, "off")
+    auto = base_profile(subject, "autoisf")
+    dyn = base_profile(subject, "dynisf")
+    assert off.enable_auto_isf is False and off.algorithm == "autoisf"
+    assert auto.enable_auto_isf is True and auto.algorithm == "autoisf"
+    assert dyn.enable_auto_isf is False and dyn.algorithm == "dynisf"

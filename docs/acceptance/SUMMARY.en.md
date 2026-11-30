@@ -400,6 +400,15 @@ doubles (5.8→12.3 %) and TIR falls 4 pp; the basal-ratio/TBR correlation is on
 and aggressiveness (ISF/CR down, DynISF sens 58→46.5) matter more than total basal. The after-phase
 basal-high/bolus-low pattern appears in the control too, so it is a time effect. Report: `A52.md`.
 
+### A53 — off / autoISF / DynISF under the profile step
+
+With rescue, off keeps the best absolute control (high-phase TIR 0.687, TBR 0.095), autoISF and
+DynISF are close (0.661/0.122 and 0.668/0.123). Paired against off, DynISF has higher absolute TBR
+(+2.8 pp, p<0.001) but the same TBR increase from its own baseline (+6.5 vs +5.6 pp, p=0.815), and
+its TDD ratio is slightly higher (1.093 vs 1.081), not lower. The strong claim "DynISF adapts worse
+to a changed need" is **not supported** by this step scenario; a ramp/illness trajectory is needed.
+Report: `A53.md`.
+
 ## What-if (W1–W4)
 
 - **W1 import:** Nightscout read-only client, encrypted AAPS settings export, 3-day window with an

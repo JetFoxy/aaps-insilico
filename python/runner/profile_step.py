@@ -57,12 +57,14 @@ def scenario_for(days: int, behaviour: bool) -> Scenario:
     )
 
 
-def base_profile(subject) -> AlgorithmProfile:
+def base_profile(subject, algorithm: str = "dynisf") -> AlgorithmProfile:
     cr, tdi, isf = profile_values(subject)
     return AlgorithmProfile(
         sens=isf, carb_ratio=cr, target_bg=110.0,
         current_basal=subject.basal_u_per_min * 60,
-        algorithm="dynisf", tdd=tdi,
+        enable_auto_isf=(algorithm == "autoisf"),
+        algorithm="dynisf" if algorithm == "dynisf" else "autoisf",
+        tdd=tdi,
     )
 
 
@@ -112,7 +114,7 @@ def _phase(days: list[dict], lo: int, hi: int) -> dict:
 def run_task(task: dict) -> dict:
     subject = task["subject"]
     before, high, after, scale = task["before"], task["high"], task["after"], task["scale"]
-    profile = base_profile(subject)
+    profile = base_profile(subject, task["algorithm"])
     scenario = scenario_for(before + high + after, task["behaviour"])
     seed = zlib.crc32(subject.name.encode()) & 0xFFFF
     with Bridge() as bridge:
@@ -145,6 +147,7 @@ def main() -> int:
     parser.add_argument("--days-after", type=int, default=5)
     parser.add_argument("--scale", type=float, default=1.3)
     parser.add_argument("--behaviour", action="store_true")
+    parser.add_argument("--algorithm", choices=("off", "autoisf", "dynisf"), default="dynisf")
     parser.add_argument("--out", default="out/profile_step_dynisf.json")
     args = parser.parse_args()
 
@@ -155,6 +158,7 @@ def main() -> int:
     tasks = [
         {"subject": subjects[name], "before": args.days_before, "high": args.days_high,
          "after": args.days_after, "scale": args.scale, "behaviour": args.behaviour,
+         "algorithm": args.algorithm,
          "prefs": prefs, "insulin": insulin, "residuals": RESIDUALS}
         for name in names
     ]
@@ -165,7 +169,7 @@ def main() -> int:
         "elapsed_s": round(time.time() - started, 1),
         "subjects": names, "scale": args.scale,
         "days": {"before": args.days_before, "high": args.days_high, "after": args.days_after},
-        "behaviour": args.behaviour,
+        "behaviour": args.behaviour, "algorithm": args.algorithm,
         "rows": rows,
     }
     out = ROOT / args.out
