@@ -66,6 +66,16 @@ def base_profile(subject) -> AlgorithmProfile:
     )
 
 
+def dose_split(dose_events, day: int) -> tuple[float, float]:
+    """Basal and bolus/manual units delivered inside one calendar day."""
+    start, end = day * 1440.0, (day + 1) * 1440.0
+    basal = sum(units for when, units, kind in dose_events
+                if start <= when < end and kind == "basal")
+    bolus = sum(units for when, units, kind in dose_events
+                if start <= when < end and kind != "basal")
+    return float(basal), float(bolus)
+
+
 def _daily(loop, day: int, cadence: float = 5.0) -> dict:
     start = int(day * 1440 / cadence)
     end = int((day + 1) * 1440 / cadence)
@@ -75,10 +85,12 @@ def _daily(loop, day: int, cadence: float = 5.0) -> dict:
     true = compute_metrics(glucose, doses, cadence).as_dict()
     measured = compute_metrics(cgm, doses, cadence).as_dict()
     sens = np.asarray(loop.variable_sens[start:end], dtype=float)
+    basal, bolus = dose_split(loop.dose_events, day)
     return {
         "day": day,
         "tir": true["tir_70_180"], "tbr": true["tbr_70"], "lbgi": true["lbgi"],
         "mean": true["mean_glucose"], "tdd": true["total_insulin"],
+        "basal": basal, "bolus": bolus,
         "smb": true["smb_count"],
         "cgm_tir": measured["tir_70_180"], "cgm_tbr": measured["tbr_70"],
         "sens": float(sens.mean()) if sens.size else float("nan"),
@@ -89,7 +101,8 @@ def _phase(days: list[dict], lo: int, hi: int) -> dict:
     selected = [row for row in days if lo <= row["day"] < hi]
     if not selected:
         return {}
-    keys = ("tir", "tbr", "lbgi", "mean", "tdd", "smb", "cgm_tir", "cgm_tbr", "sens")
+    keys = ("tir", "tbr", "lbgi", "mean", "tdd", "basal", "bolus",
+            "smb", "cgm_tir", "cgm_tbr", "sens")
     return {
         "days": [row["day"] for row in selected],
         **{key: float(np.mean([row[key] for row in selected])) for key in keys},

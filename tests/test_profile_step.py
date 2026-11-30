@@ -39,3 +39,18 @@ def test_scenario_for_toggles_the_behaviour_layer():
 
     assert scenario_for(3, behaviour=False).behaviour is None
     assert scenario_for(3, behaviour=True).behaviour is not None
+
+
+def test_dose_split_separates_basal_and_bolus_per_day():
+    from runner.profile_step import dose_split
+
+    events = [
+        (5.0, 0.1, "basal"), (5.0, 0.5, "bolus"), (10.0, 0.1, "basal"),
+        (1445.0, 0.2, "basal"), (1445.0, 0.4, "manual"),
+    ]
+    basal, bolus = dose_split(events, day=0)
+    assert abs(basal - 0.2) < 1e-12
+    assert abs(bolus - 0.5) < 1e-12
+    basal, bolus = dose_split(events, day=1)
+    assert abs(basal - 0.2) < 1e-12
+    assert abs(bolus - 0.4) < 1e-12

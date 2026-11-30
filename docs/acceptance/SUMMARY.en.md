@@ -392,6 +392,14 @@ The same 27 × 12 days with rescue. Rescue removes the two collapses (TDD stays 
 lowers its sens (58→46.5) during the high phase, i.e. it does not guard against a wrong profile.
 Report: `A51.md`.
 
+### A52 — where the profile step goes: basal vs bolus
+
+Splitting the delivered doses shows the loop compensates both channels: for profile ×1.3 the
+actual basal rises only 7 % and bolus 12 % (TDD 10 %), against 0.99/0.99 in the control. Yet TBR
+doubles (5.8→12.3 %) and TIR falls 4 pp; the basal-ratio/TBR correlation is only 0.12, so timing
+and aggressiveness (ISF/CR down, DynISF sens 58→46.5) matter more than total basal. The after-phase
+basal-high/bolus-low pattern appears in the control too, so it is a time effect. Report: `A52.md`.
+
 ## What-if (W1–W4)
 
 - **W1 import:** Nightscout read-only client, encrypted AAPS settings export, 3-day window with an
